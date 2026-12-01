@@ -15,6 +15,7 @@ const readyWorkspace = (template = getPrimaryTemplates()[0]): WorkspaceDocument 
 
 const seed = async (page: Page, workspace: WorkspaceDocument, snapshots: unknown[] = []) => {
   await page.addInitScript((doc) => {
+    if (localStorage.getItem(`weavestudio_v1_ws_${doc.id}`)) return;
     localStorage.setItem('weavestudio_v1_index', JSON.stringify({ schemaVersion: 1, activeWorkspaceId: doc.id, workspaces: [{ id: doc.id, name: doc.name, templateId: doc.templateId, updatedAt: doc.updatedAt }] }));
     localStorage.setItem(`weavestudio_v1_ws_${doc.id}`, JSON.stringify(doc));
   }, workspace);
@@ -23,6 +24,66 @@ const seed = async (page: Page, workspace: WorkspaceDocument, snapshots: unknown
   }
   await page.goto('/app');
 };
+
+test('canvas drag is one undo step and graph edits survive reload', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Uses desktop pointer drag and canvas controls.');
+  await page.setViewportSize({ width: 1440, height: 1150 });
+  const workspace = readyWorkspace();
+  const input: WorkspaceDocument['nodes'][number] = {
+    id: 'canvas-input', type: 'input', position: { x: 20, y: 40 },
+    data: { title: 'Canvas source', description: '', content: '', status: 'pending' },
+  };
+  const output: WorkspaceDocument['nodes'][number] = {
+    id: 'canvas-output', type: 'output', position: { x: 380, y: 180 },
+    data: { ...input.data, title: 'Canvas output' },
+  };
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await seed(page, {
+    ...workspace, nodes: [input, output], edges: [], viewport: { x: 30, y: 40, zoom: 0.65 },
+  });
+
+  const canvas = page.getByTestId('workflow-canvas');
+  const source = canvas.locator('.react-flow__node[data-id="canvas-input"]');
+  const target = canvas.locator('.react-flow__node[data-id="canvas-output"]');
+  const sourceTitle = source.getByRole('heading', { name: 'Canvas source' });
+  await expect(sourceTitle).toBeInViewport();
+  await expect(target.getByRole('heading', { name: 'Canvas output' })).toBeInViewport();
+  const transform = () => source.evaluate((element) => element.style.transform);
+  const initialTransform = await transform();
+  const bounds = (await sourceTitle.boundingBox())!;
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 50, y + 60, { steps: 12 });
+  await page.mouse.up();
+  await expect.poll(transform).not.toBe(initialTransform);
+  const draggedTransform = await transform();
+
+  await page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect.poll(transform).toBe(initialTransform);
+  await page.getByRole('button', { name: 'Redo', exact: true }).click();
+  await expect.poll(transform).toBe(draggedTransform);
+
+  const saved = () => page.evaluate((id): WorkspaceDocument => JSON.parse(
+    localStorage.getItem(`weavestudio_v1_ws_${id}`)!,
+  ), workspace.id);
+  await expect.poll(async () => (await saved()).nodes.find((node) => node.id === input.id)?.position)
+    .not.toEqual(input.position);
+
+  await source.locator('.react-flow__handle.source').dragTo(target.locator('.react-flow__handle.target'));
+  const edge = canvas.locator('.react-flow__edge-path');
+  await expect(edge).toHaveCount(1);
+  await expect.poll(async () => (await saved()).edges).toEqual([
+    expect.objectContaining({ source: input.id, target: output.id }),
+  ]);
+
+  await page.reload();
+  await expect.poll(transform).toBe(draggedTransform);
+  await expect(edge).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
 
 for (const template of getPrimaryTemplates()) test(`complete primary handoff: ${template.title}`, async ({ page }) => {
   await seed(page, readyWorkspace(template));
