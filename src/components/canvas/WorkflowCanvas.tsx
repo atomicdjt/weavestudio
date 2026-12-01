@@ -14,7 +14,6 @@ import {
   type ReactFlowInstance,
   type Viewport,
 } from '@xyflow/react';
-import '@xyflow/react/dist/style.css';
 
 import { nodeTypes } from './nodes/nodeTypes';
 import type { AppEdge, AppNode, NodeType } from '../../types';
@@ -65,6 +64,9 @@ const getDefaultNodeData = (type: NodeType): AppNode['data'] => {
     ...(type === 'review' ? { reviewRequired: true } : {}),
   };
 };
+
+// Each side used 10% of the viewport with the v12 padding value of 0.25.
+const workspaceFitPadding = '10%';
 
 const WorkflowCanvasInner = ({
   nodes: parentNodes,
@@ -123,7 +125,7 @@ const WorkflowCanvasInner = ({
     // fitView only when switching workspace, not on every source apply
     if (workspaceChanged && rfInstanceRef.current) {
       requestAnimationFrame(() => {
-        rfInstanceRef.current?.fitView({ padding: 0.25 });
+        rfInstanceRef.current?.fitView({ padding: workspaceFitPadding });
         applyingExternalRef.current = false;
       });
     } else {
@@ -195,7 +197,7 @@ const WorkflowCanvasInner = ({
         nodes={nodes}
         edges={edges}
         onNodesChange={(changes) => {
-          const positions = changes.filter((change) => change.type === 'position');
+          const positions = changes.getByType('position');
           if (positions.length) {
             if (!dragging.current) dragSession.current++;
             interactionGroup.current = `drag:canvas:${dragSession.current}`;
@@ -210,7 +212,7 @@ const WorkflowCanvasInner = ({
           if (initialViewport) {
             instance.setViewport(initialViewport);
           } else {
-            instance.fitView({ padding: 0.25 });
+            instance.fitView({ padding: workspaceFitPadding });
           }
         }}
         onMoveEnd={(_, viewport) => onViewportChange?.(viewport)}
@@ -223,6 +225,7 @@ const WorkflowCanvasInner = ({
         className="bg-canvas"
         minZoom={0.15}
         maxZoom={2}
+        elevateEdgesOnSelect={false}
         defaultViewport={initialViewport}
       >
         <Background color="#27272a" gap={20} />
