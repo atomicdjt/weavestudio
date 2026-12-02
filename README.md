@@ -42,6 +42,10 @@ Important source material often begins as scattered, inconsistent fragments. Wea
 
 It is designed for researchers, analysts, project managers, and consultants who need to synthesize unstructured source material without depending on a cloud SaaS backend.
 
+## Evaluate the core workflow
+
+In the [live demo](https://weavestudio-nine.vercel.app/), open a template, use sample material, pass through the review checkpoint, and inspect the exported deliverable. The [reviewer quick start](docs/REVIEWER_QUICKSTART.md) describes the steps and the data boundary. The browser-local workflow is available without a provider key.
+
 ## Golden path
 
 1. Choose a workflow template or open the guided demo.
