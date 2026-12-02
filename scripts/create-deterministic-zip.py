@@ -16,6 +16,7 @@ with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compres
     for path in files:
         relative = os.path.relpath(path, source).replace(os.sep, "/")
         info = zipfile.ZipInfo(relative, date_time=(2026, 1, 1, 0, 0, 0))
+        info.create_system = 3  # Fixed Unix mode metadata on every host.
         info.compress_type = zipfile.ZIP_DEFLATED
         info.external_attr = (0o100644 & 0xFFFF) << 16
         with open(path, "rb") as handle:

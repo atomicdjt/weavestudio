@@ -15,7 +15,8 @@ const receipt = {
 const steps = [
   ['npm', ['audit', '--omit=dev']], ['npm', ['test']], ['npm', ['run', 'lint']],
   ['npm', ['run', 'typecheck']], ['npm', ['run', 'build']], ['npm', ['run', 'test:browser']],
-  [process.execPath, ['scripts/validate-docs.mjs']], ['npm', ['run', 'package:acquisition']],
+  [process.execPath, ['scripts/validate-docs.mjs']],
+  [process.execPath, ['--test', 'scripts/package-release.test.mjs']], ['npm', ['run', 'package:acquisition']],
 ];
 mkdirSync('release', { recursive: true });
 const save = () => writeFileSync('release/VERIFICATION.json', JSON.stringify(receipt, null, 2) + '\n');
