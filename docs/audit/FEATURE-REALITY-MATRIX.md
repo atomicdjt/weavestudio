@@ -1,6 +1,6 @@
 # Feature Reality Matrix — WeaveStudio
 
-Candidate review date: 12 October 2026. This describes the reviewed source branch, not the production site. See `docs/RELEASE_VERIFICATION.md` for the commit-bound receipt and release boundaries.
+This matrix records the 12 October 2026 candidate review. See the [release verification protocol](../RELEASE_VERIFICATION.md) for current checks and the [buyer overview](../buyer/FEATURE_REALITY.md) for a transfer-oriented summary.
 
 | Capability | Candidate status | Evidence boundary |
 |------------|------------------|-------------------|
