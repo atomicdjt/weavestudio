@@ -152,6 +152,28 @@ test('data-clear confirmation closes with Escape without clearing data', async (
   await expect(portability.getByRole('button', { name: /clear all local data/i })).toBeFocused();
 });
 
+test('data-clear confirmation cycles keyboard focus within the active dialog', async ({ page }) => {
+  await page.goto('/app');
+  await page.getByRole('button', { name: 'Data portability' }).click();
+  await page.getByRole('button', { name: /clear all local data/i }).click();
+  const dialog = page.getByRole('alertdialog', { name: /clear all local data/i });
+  const input = dialog.getByRole('textbox', { name: 'Type CLEAR to confirm' });
+  const cancel = dialog.getByRole('button', { name: 'Cancel' });
+  const confirm = dialog.getByRole('button', { name: 'Permanently clear data' });
+
+  await expect(input).toBeFocused();
+  await expect(confirm).toBeDisabled();
+  await page.keyboard.press('Shift+Tab');
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  await input.fill('CLEAR');
+  await page.keyboard.press('Shift+Tab');
+  await expect(confirm).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+});
+
 test('cancelling a derived-node split preserves exact storage bytes', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'The same confirmation component is exercised on desktop where the source controls stay visible.');
   await page.goto('/app#legacy-split-flow');

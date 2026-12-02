@@ -45,7 +45,7 @@ export const AccessibleDialog = ({ children, className = '', label, onClose, lab
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   };
 
-  return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-3 sm:p-4 backdrop-blur-sm" onMouseDown={(event) => { if (!alert && event.target === event.currentTarget) onClose(); }}>
     <div ref={dialogRef} tabIndex={-1} role={alert ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={labelledBy ? undefined : label} aria-labelledby={labelledBy} aria-describedby={describedBy} onKeyDown={onKeyDown} className={className}>
       {children}
     </div>
