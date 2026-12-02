@@ -1,6 +1,6 @@
 # Release verification protocol
 
-Reproduce current engineering verification under Node 24:
+Reproduce current engineering verification under Node 24. The package steps also require Python 3.9 or newer on PATH as `python`.
 
 ```sh
 npm ci
@@ -10,7 +10,7 @@ npm run verify
 
 The runner executes production dependency auditing, TS/TSX tests, lint,
 TypeScript, production build, desktop/mobile browser regressions, route/dialog
-accessibility, document validation, and package hygiene. Each check runs once.
+accessibility, document validation, the packaging regression, and package hygiene.
 The separate `npm run verify:buyer` command remains available.
 
 It writes `release/VERIFICATION.json` with the exact checked-out commit, UTC
@@ -18,11 +18,15 @@ start/end times, Node version, platform, every command/exit code, CI run URL,
 and whether the source was dirty. CI uploads the receipt with the package
 manifest. A dirty receipt characterizes a working tree, not a published commit.
 
+The acquisition package selects paths from the Git index, then reads their
+working-tree bytes. Run it from a clean checkout of the intended transfer commit
+for a commit-bound archive. Keep checkout bytes and compression runtime equivalent
+when comparing ZIP hashes.
+
 ## Candidate and production identity
 
-The 12 October 2026 quality repair is a candidate until independently reviewed
-and merged. Read its receipt and PR checks for current results. Historical
-release checklists and frozen test counts are separate evidence.
+The October 2026 quality repair landed in [PR #65](https://github.com/atomicdjt/weavestudio/pull/65).
+Use the receipt and PR checks for the commit under review to establish its verification status.
 
 Production inspected on 12 October 2026:
 
@@ -44,10 +48,9 @@ Task completion and time saved remain unmeasured; see the
 [study protocol](research/STUDY_PROTOCOL.md).
 
 PDF is a paginated reading view with simplified formatting and limited Unicode.
-Markdown and Project JSON are complete handoff/recovery formats. The candidate's
-production dependency audit is clean; the full development audit retains two
-moderate build-only findings through typography's selector parser. Compatible
-fixes pass the same PR gate; an incompatible downgrade is not forced.
+Markdown and Project JSON are complete handoff/recovery formats. The earlier
+typography selector-parser findings were addressed in [PR #75](https://github.com/atomicdjt/weavestudio/pull/75).
+Use `npm audit` for the current development and production dependency inventory.
 
 ## Hosting and release gate
 
