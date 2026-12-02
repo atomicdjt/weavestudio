@@ -1,6 +1,6 @@
 # Buyer Walkthrough
 
-The included `docs/screenshots/release-2026-07-13/` images and [recorded walkthrough](../screenshots/release-2026-07-13/guided-demo-walkthrough.webm) demonstrate the product without relying on a live AI request.
+The [release screenshots](../screenshots/release-2026-07-13/) and [recorded walkthrough](../../public/weavestudio-guided-demo.webm) demonstrate the product without relying on a live AI request. The acquisition page serves the same walkthrough.
 
 1. Open the landing page and choose **Open guided demo**.
 2. Review source material and the structured workflow canvas.
