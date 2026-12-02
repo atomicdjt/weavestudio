@@ -78,7 +78,7 @@ participant outcomes or measured time-saving claims have been collected.
 
 ### Guided workflow workspace
 
-![WeaveStudio guided-demo workspace](docs/screenshots/weavestudio-workspace.png)
+![WeaveStudio guided-demo workspace](public/weavestudio-demo-poster.png)
 
 ### Template gallery
 
@@ -149,6 +149,7 @@ GitHub Actions runs the repository CI gate on pushes and pull requests. Passing 
 - It is not legal, medical, financial, compliance, or security software.
 
 See [KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the full boundary list.
+The [documentation index](docs/README.md) links to setup, privacy, recovery, verification, and design material.
 
 ## Release and deployment authority
 
